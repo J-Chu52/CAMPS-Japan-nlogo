@@ -5,8 +5,8 @@ Generates 3 paper-ready figures from BehaviorSpace CSV output, covering all 5
 demographic scenarios (Japan baseline, Uniform, India, China, Finland).
 
 Default paths (edit DATA_DIR / OUT_DIR in CONFIG section if needed):
-    Input:  /Users/sonatachu/Downloads/4.17/olg check-table.csv
-    Output: /Users/sonatachu/Downloads/4.17/outputs/
+    Input:  data/validation/olg check-table.csv
+    Output: outputs/
 
 Usage:
     python plot_olg_results.py                        # use defaults
@@ -34,7 +34,7 @@ from matplotlib.patches import Patch
 # ============================================================
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(REPO_DIR, 'data', 'validation')
-OUT_DIR  = os.path.join(REPO_DIR, 'outputs')
+OUT_DIR  = os.environ.get('OLG_OUT', os.path.join(REPO_DIR, 'outputs'))
 
 # Default CSV: 4.17/olg_check-table.csv. Override by passing path as argv[1].
 CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(DATA_DIR, 'olg check-table.csv')
@@ -58,16 +58,18 @@ mpl.rcParams.update({
 # Canonical scenario order, colors, and display labels. All plotting functions
 # loop over whichever of these scenarios are actually present in the loaded data,
 # so the script degrades gracefully if a run only has a subset of scenarios.
-SCENARIOS = ['1994-2003', '1994-2003 uniform', '1994-2003 India', '1994-2003 China', '1994-2003 Finland']
+SCENARIOS = ['1994-2003', '1994-2003 Japan total', '1994-2003 uniform', '1994-2003 India', '1994-2003 China', '1994-2003 Finland']
 COLORS = {
     '1994-2003': '#1F4E79',
+    '1994-2003 Japan total': '#4BACC6',
     '1994-2003 uniform': '#C00000',
     '1994-2003 India': '#2E8B57',
     '1994-2003 China': '#E08214',
     '1994-2003 Finland': '#7B3F9E',
 }
 LABELS = {
-    '1994-2003': 'Japan (1994 actual)',
+    '1994-2003': 'Japan EPI population (1994, baseline)',
+    '1994-2003 Japan total': 'Japan whole population (1994)',
     '1994-2003 uniform': 'Uniform (counterfactual)',
     '1994-2003 India': 'India',
     '1994-2003 China': 'China',
@@ -118,8 +120,12 @@ def summarize(df, var):
     return g
 
 
-def plot_var(ax, df, var, ylabel, title, percent=False):
+def plot_var(ax, df, var, ylabel, title, percent=False, ma4=False):
     summary = summarize(df, var)
+    if ma4:  # 4-quarter moving average, as in the validation figures (Figs. 7 and 9)
+        summary = summary.sort_values(['scenario', 'tick'])
+        for c in ['mean', 'ci_lo', 'ci_hi']:
+            summary[c] = summary.groupby('scenario')[c].transform(lambda x: x.rolling(4, min_periods=1).mean())
     factor = 100 if percent else 1
     for scenario in present_scenarios(df):
         s = summary[summary['scenario'] == scenario]
@@ -138,6 +144,18 @@ def plot_var(ax, df, var, ylabel, title, percent=False):
 # ============================================================
 REAL_PENSION_GROWTH = [0.0696, 0.0594, 0.0616, 0.0405, 0.0302, 0.0154, -0.0167, -0.0188, 0.0291]
 REAL_PENSION_YEARS = list(range(1995, 1995 + len(REAL_PENSION_GROWTH)))
+# Quarterly Japanese series used in the 1994-2003 validation (real-data1.csv); index 0 = 1994Q1 = tick 1
+REAL_Q = pd.read_csv(os.environ.get('REAL_DATA', os.path.join(REPO_DIR, 'data', 'empirical', 'real-data1.csv')))
+REAL_Q['year'] = START_YEAR + np.arange(len(REAL_Q)) / 4
+REAL_LABEL = 'Japan actual data'
+
+def plot_real(ax, column, percent=True, start=0, ma4=True):
+    r = REAL_Q.iloc[start:40].copy()
+    r['y'] = r[column].rolling(4, min_periods=1).mean() if ma4 else r[column]
+    r = r.iloc[max(0, 2 - start):]
+    ax.plot(r['year'], r['y'] * (100 if percent else 1), color='black', linestyle='--',
+            lw=1.5, label=REAL_LABEL)
+
 
 
 # ============================================================
@@ -145,6 +163,14 @@ REAL_PENSION_YEARS = list(range(1995, 1995 + len(REAL_PENSION_GROWTH)))
 # ============================================================
 PYRAMID_DATA = {
     '1994-2003': [
+        (0, 20, 10), (20, 40, 64), (40, 60, 63),
+        (60, 80, 49), (80, 100, 46), (100, 120, 58),
+        (120, 140, 58), (140, 160, 50), (160, 180, 40),
+        (180, 200, 22), (200, 220, 23), (220, 240, 14),
+        (240, 260, 9), (260, 280, 5), (280, 300, 2),
+        (300, 320, 0), (320, 340, 0), (340, 360, 0),
+    ],
+    '1994-2003 Japan total': [
         (0, 20, 42), (20, 40, 48), (40, 60, 41),
         (60, 80, 38), (80, 100, 38), (100, 120, 45),
         (120, 140, 48), (140, 160, 43), (160, 180, 38),
@@ -218,10 +244,10 @@ def plot_demographic_setup(df):
     retire_idx = next(i for i, l in enumerate(labels) if l.startswith('65'))
 
     n = len(scenarios)
-    ncols = 4 if n > 3 else n
-    nrows = 2 if n > 3 else 1
+    ncols = 3 if n == 6 else (4 if n > 3 else n)
+    nrows = 3 if n == 6 else (2 if n > 3 else 1)
 
-    fig = plt.figure(figsize=(18, 9.2 if nrows == 2 else 5.5))
+    fig = plt.figure(figsize=(15, 14) if n == 6 else (18, 9.2 if nrows == 2 else 5.5))
     gs = fig.add_gridspec(nrows, ncols, hspace=0.52, wspace=0.30)
 
     # Grid positions: pyramids first, then the three outcome panels.
@@ -264,7 +290,7 @@ def plot_demographic_setup(df):
         ('pension_balance', 'Pension balance (units)',
          f'Pension balance\ntrajectory ({START_YEAR}–{START_YEAR + 9})', False, True),
         ('unemployment', 'Unemployment (%)',
-         f'Unemployment rate\n({START_YEAR}–{START_YEAR + 9})', True, False),
+         f'Unemployment rate, 4Q MA\n({START_YEAR}–{START_YEAR + 9})', True, False),
     ]
 
     legend_ax = None
@@ -274,6 +300,10 @@ def plot_demographic_setup(df):
         r, c = outcome_positions[j]
         ax = fig.add_subplot(gs[r, c])
         summary = summarize(df, var)
+        if var == 'unemployment':
+            summary = summary.sort_values(['scenario', 'tick'])
+            for c in ['mean', 'ci_lo', 'ci_hi']:
+                summary[c] = summary.groupby('scenario')[c].transform(lambda x: x.rolling(4, min_periods=1).mean())
         factor = 100 if percent else 1
         for s in scenarios:
             sub = summary[summary.scenario == s]
@@ -282,25 +312,29 @@ def plot_demographic_setup(df):
                             color=COLORS[s], alpha=0.15)
         if zeroline:
             ax.axhline(0, color='gray', linestyle=':', lw=0.8)
+        if var == 'unemployment':
+            plot_real(ax, 'real unemployment')
+            legend_ax = ax
         ax.set_title(f'{chr(65 + n + j)}. {title}', fontsize=11, fontweight='bold')
         ax.set_xlabel('Year', fontsize=9)
         ax.set_ylabel(ylab, fontsize=9)
         ax.grid(True, alpha=0.3)
-        if legend_ax is None:
-            legend_ax = ax
 
     legend_elements = [
         Patch(facecolor='#888888', alpha=0.95, label='Working age (15–64)'),
         Patch(facecolor='#888888', alpha=0.42, label='Retired (65+)'),
     ]
-    fig.subplots_adjust(left=0.055, right=0.985, top=0.915, bottom=0.165,
-                        hspace=0.55, wspace=0.30)
+    if n == 6:
+        fig.subplots_adjust(left=0.07, right=0.985, top=0.95, bottom=0.11, hspace=0.45, wspace=0.28)
+    else:
+        fig.subplots_adjust(left=0.055, right=0.985, top=0.915, bottom=0.165,
+                            hspace=0.55, wspace=0.30)
 
     if legend_ax is not None:
         handles, labels_legend = legend_ax.get_legend_handles_labels()
-        fig.legend(handles, labels_legend, loc='lower center', ncol=5,
-                   bbox_to_anchor=(0.5, 0.065), frameon=False, fontsize=9.5)
-    fig.legend(handles=legend_elements, loc='lower center', ncol=2, bbox_to_anchor=(0.5, 0.012),
+        fig.legend(handles, labels_legend, loc='lower center', ncol=4 if n == 6 else 7,
+                   bbox_to_anchor=(0.5, 0.035 if n == 6 else 0.065), frameon=False, fontsize=9.5)
+    fig.legend(handles=legend_elements, loc='lower center', ncol=2, bbox_to_anchor=(0.5, 0.0 if n == 6 else 0.012),
                frameon=False, fontsize=9)
 
     plt.savefig(f'{OUTPUT_DIR}/fig10_olg_demographic_setup.png', bbox_inches='tight', dpi=400)
@@ -393,11 +427,11 @@ def plot_pension_core(df):
         plot_var(ax, df_window, 'old_unemployment', 'Old-age unemployment (%)',
                  'D. Old-age unemployment (fallback)', percent=True)
 
-    plt.suptitle('OLG necessity: pension dynamics under the five demographic scenarios (1995–2002)',
+    plt.suptitle('OLG necessity: pension dynamics under the six demographic scenarios (1995–2002)',
                  fontsize=14, y=0.995)
     fig.tight_layout(rect=[0, 0.08, 1, 0.96])
-    handles, labels_legend = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels_legend, loc='lower center', ncol=3,
+    handles, labels_legend = axes[0, 1].get_legend_handles_labels()
+    fig.legend(handles, labels_legend, loc='lower center', ncol=4,
                bbox_to_anchor=(0.5, 0.0), frameon=False)
     plt.savefig(f'{OUTPUT_DIR}/fig11_olg_pension.png', bbox_inches='tight')
     plt.close()
@@ -411,21 +445,33 @@ def plot_macro(df):
     fig, axes = plt.subplots(1, 3, figsize=(16, 5))
 
     plot_var(axes[0], df, 'unemployment', 'Unemployment (%)',
-             'A. Unemployment rate', percent=True)
+             'A. Unemployment rate (4Q MA)', percent=True, ma4=True)
+    plot_real(axes[0], 'real unemployment')
 
     plot_var(axes[1], df, 'inflation', 'Inflation (%)',
-             'B. Inflation', percent=True)
+             'B. Inflation (quarterly, 4Q MA)', percent=True, ma4=True)
     axes[1].axhline(0, color='gray', linestyle=':', lw=0.8)
+    plot_real(axes[1], 'real inflation')
 
     df_gdp = df[df['tick'] >= 2].copy()
     plot_var(axes[2], df_gdp, 'gdp_growth', 'GDP growth (%)',
-             'C. Real GDP growth (quarterly)', percent=True)
+             'C. Real GDP growth (quarterly, 4Q MA)', percent=True, ma4=True)
     axes[2].axhline(0, color='gray', linestyle=':', lw=0.8)
+    plot_real(axes[2], 'real rgdp growth', start=1)
 
-    plt.suptitle('Macroeconomic outcomes under the five OLG scenarios', fontsize=14, y=1.02)
+    for ax in axes:  # same display window as the validation figures (4Q MA shown from the third quarter on)
+        for line in ax.get_lines():
+            x = np.asarray(line.get_xdata(), dtype=float); y = np.asarray(line.get_ydata(), dtype=float)
+            if len(x) > 2 and line.get_linestyle() != ':':
+                keep = x >= START_YEAR + 0.5
+                line.set_data(x[keep], y[keep])
+        for coll in list(ax.collections):
+            coll.remove()
+        ax.relim(); ax.autoscale_view()
+    plt.suptitle('Macroeconomic outcomes under the six demographic scenarios', fontsize=14, y=1.02)
     fig.tight_layout(rect=[0, 0.14, 1, 0.90])
     handles, labels_legend = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels_legend, loc='lower center', ncol=3,
+    fig.legend(handles, labels_legend, loc='lower center', ncol=4,
                bbox_to_anchor=(0.5, 0.0), frameon=False)
     plt.savefig(f'{OUTPUT_DIR}/fig12_olg_macro.png', bbox_inches='tight')
     plt.close()

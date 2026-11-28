@@ -1,90 +1,46 @@
-# CAMPS-Japan
+# CAMPS-Japan v4.4: reviewer code and data
 
-Calibrated Agent-based Macroeconomic Pension System - Japan.
-Agent-based overlapping-generations model of the Japanese economy and its
-public pension system, calibrated on 1994-2003 and tested out of sample on
-2009-2018.
+Anonymised archive accompanying the manuscript "Which policies could have improved Japan's Lost Decade? An agent-based policy-feasibility analysis". It contains the model, the empirical inputs, every simulation export behind the reported results, and the scripts that regenerate the figures and tables from those exports.
 
-## Layout
+## Quick start
 
-- `model/CAPMSJapan_v2.nlogo` - the model, including all BehaviorSpace experiments
-- `run_all.sh` - single entry point: regenerates every figure and table
-- `analysis/` - the ten scripts it calls, one per group of figures
-- `simulations/` - NetLogo drivers that regenerate the BehaviorSpace exports
-- `data/empirical/` - historical Japanese input and validation series, and
-  `Japan_1994_2018_data_collection_EN.xlsx`, the full data-collection workbook
-  (one sheet per series, sources documented in `00_README`)
-- `data/validation/` - every raw BehaviorSpace export, gzip-compressed: the 22
-  one-at-a-time sensitivity tables, the two response-surface scan sets, the
-  5 x 3 policy scan, and the baseline, out-of-sample, demographic, OLG and
-  scaling runs. `run_all.sh` unpacks them on first use
-- `outputs/` - figures (fig01-fig23) and result tables (tab10-tab18) as produced by the scripts
+```
+pip install -r requirements.txt
+bash run_all.sh          # about two minutes; unpacks data/validation/ on the first run
+bash run_all.sh --list   # what each analysis produces
+```
 
-## Reproducing the results
+Outputs are written to `outputs/` and `outputs/v4.4/`, logs to `logs/`. Python 3 with numpy, pandas, scipy and matplotlib is sufficient; NetLogo is needed only to re-run the simulations.
 
-To regenerate every figure and table from the data in this repository:
+Re-running the stochastic model gives a different Monte Carlo realisation, so an independent re-run reproduces the reported statistics within Monte Carlo error rather than digit for digit. Running the scripts on the deposited exports reproduces the reported numbers exactly.
 
-    bash run_all.sh
+## Contents
 
-That is the only command needed, and it needs Python but not NetLogo: the
-simulation output it works from is in `data/validation/`. It takes about a
-minute and writes to `outputs/`.
+| Path | Content |
+|---|---|
+| `model/CAMPS-Japan_v4.4.nlogo` | The model (NetLogo 6.4.0). Historical windows: `run-mode` = "historical (40 ticks)", `simulation-period` = "1994-2003" or "2009-2018". The theory-neutral design is selected by `theory-neutral-mode?`. Parameters commented "sensitivity only" keep their baseline values (shift 0, scale 1) except in the experiments that vary them. |
+| `simulations/behaviorspace_experiments_v4.4.xml` | Definitions of all 226 BehaviorSpace experiments behind the exports in `data/validation/`. |
+| `simulations/run_experiments.sh` | Runs one experiment headless (`NETLOGO_HOME` must point to NetLogo 6.4.0). |
+| `data/empirical/` | Empirical inputs and validation targets: `real-data1.csv` (1994–2003) and `real-data2.csv` (2009–2018) contain the observed series, the EPI age structure and the dependency ratio; `population1994.csv` the 1994 populations used in the demographic counterfactual; `real death prob.csv` the mortality schedules; `consumption_tax_wedge.csv`; `kosei_insured_population_1994_2009.xlsx`; `Japan_1994_2018_data_collection_EN.xlsx` documents every input series and its source. |
+| `data/validation/` | Simulation exports (BehaviorSpace tables, gzip-compressed): historical windows (100 runs each), demographic validation, theory-neutral long run (100 runs × 1,000 ticks), demographic counterfactual (6 populations × 100 runs), population scaling, one-at-a-time sensitivity (`sensitivity_oat/`, 26 parameters × 4 levels + baseline, 100 runs each) and the five-factor experiment (`factorial_v4.4/`, 243 cells × 30 runs). |
+| `analysis/` | Analysis scripts, listed below. |
 
-The first run unpacks the compressed simulation output, which adds about a
-minute; later runs skip that step.
+## Scripts and the results they reproduce
 
-`--check` verifies the inputs and Python dependencies without writing anything;
-`--list` shows which analysis produces which figure; `--with-simulations`
-re-runs the NetLogo experiments from the model itself (NetLogo 6.4, several
-hours) before redoing the analysis. Per-analysis logs go to `logs/`.
+| Script | Reproduces |
+|---|---|
+| `validate_1994-2003_smoothed.py` | Figure 3(a); in-sample rows of Table 3 (`outputs/tab10_fit_stats_1994-2003.csv`, rows "4Q MA" and "annual") |
+| `validate_2009-2018_smoothed_.py` | Figure 3(b); out-of-sample rows of Table 3 (`outputs/tab12_fit_stats_2009-2018.csv`) |
+| `demographic_validation.py` | Demographic reproduction and mortality validation (Supplementary Note 4) |
+| `theory_pure_v4.4.py` | Okun, Beveridge and Phillips statistics in the theory-neutral design (Section 3.3; Supplementary Fig. S14) |
+| `plot_olg_results_fixed.py` | Demographic counterfactual (Figure 4) |
+| `scaling.py` | Population-scaling experiment (Section 3.5; Supplementary Note 4) |
+| `figure2_checks_v4.4.py` | Figure 2: theory-neutral regularities (a–c) and population scaling (d–e) |
+| `oat_v4.4.py` | One-at-a-time sensitivity: Figure 5, Cohen's d level and RMSE effects (`outputs/v4.4/oat_effect_sizes.csv`, tested levels in `oat_levels.csv`) |
+| `factorial_v4.4.py` | Five-factor experiment: run-level outcomes, cell means, two-way ANOVA (eta-squared), the 34 feasible combinations, Table 4, Figures 6–7 |
 
-Requires Python 3.9 or newer with pandas, numpy, matplotlib and scipy; NetLogo
-6.4 is needed only for `--with-simulations`.
-
-| Paper item | Script |
-| --- | --- |
-| Fig. 2 validation | `validate_1994-2003_smoothed.py`, `validate_2009-2018_smoothed_.py` |
-| Fig. 3 demographic counterfactual | `plot_olg_results_fixed.py` |
-| Fig. 4 policy-feasible region, Table 3 | `policy_analysis.py` |
-| Fig. 5 response surfaces | `surface_figures.py` |
-| Fig. 6 solvency frontiers | `surface_figures.py` |
-| Supplementary sensitivity analysis | `rsa_all_v2.py`, `interaction_matrix.py` |
-| Supplementary scaling test | `scaling.py` |
-| Supplementary demography and regularities | `demographic_validation.py`, `plot_theory_neutral_1000ticks_burn400.py` |
-
-
-## Figure numbering
-
-Files in `outputs/` are named by their number in the doctoral thesis (`fig01`-`fig23`).
-The journal article renumbers a subset of them; the table above gives the mapping.
-The article's six figures correspond to thesis figures 2, 7+9, 10, 19+20, 21 and 23
-respectively, and the remaining thesis figures appear in the article's Supplementary
-Information. Filenames here are deliberately left at the thesis numbering so that the
-scripts and the thesis remain consistent.
-
-All figures are generated at 600 dpi.
-
-## Data availability
-
-Nothing is withheld. `data/validation/` contains every raw BehaviorSpace export
-behind every figure and table in the paper, including the 5 x 3 policy scan and
-the five two-dimensional response-surface scans. The exports are stored
-gzip-compressed (`*.csv.gz`, 178 MB in total) so that each file fits within
-GitHub's size limit; `run_all.sh` unpacks them on its first run, which restores
-the 516 MB of plain CSV the analysis scripts read.
-
-To unpack them by hand instead:
-
-    gunzip -k data/validation/*.csv.gz
-
-## Policy-rate experiment
-
-The one-at-a-time policy-rate experiment applies an additive shift to the historical
-policy-rate path, `policy-rate-shift` in {-0.25, 0, +0.25, +0.5, +0.75} percentage
-points, floored at zero. `data/validation/1994-2003 policy-rate-shift-table.csv` is
-the raw export; `outputs/fig16_oat_count_shift.png` and
-`outputs/tab15_oat_count_shift_{level,rmse}.csv` are produced from it.
+Definitions used throughout: unemployment, GDP growth and inflation are four-quarter moving averages after a two-tick burn-in (ticks 3–40, 38 quarterly observations); pension-fund growth is annual, 1995–2002 or 2010–2017; inflation volatility is the standard deviation of quarterly inflation over ticks 3–40. Simulated unemployment is compared with the basic-allowance beneficiary rate of covered employees.
 
 ## Licence
 
-MIT. See `LICENSE`.
+The code is released under the MIT licence (`LICENSE`). The empirical inputs are compiled from public statistics whose sources are listed in `Japan_1994_2018_data_collection_EN.xlsx` and in the Supplementary Information.

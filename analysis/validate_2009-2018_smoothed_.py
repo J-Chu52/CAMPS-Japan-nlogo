@@ -147,7 +147,7 @@ real_pen_all  = real['real pension growth'].dropna().values
 
 pen_sim   = sim_pen_all_m[1:9]
 pen_sim_s = sim_pen_all_s[1:9]
-pen_real  = real_pen_all[:8]
+pen_real  = real_pen_all[1:9]
 n_pen     = 8
 pen_real_years = list(range(START_YEAR + 1, START_YEAR + 9))  # 2010-2017
 pen_labels     = [str(y) for y in pen_real_years]
@@ -178,14 +178,17 @@ for name, rraw, sraw, rsm, ssm in [
 # 3. 绘图样式
 # ============================================================
 plt.rcParams.update({
-    'font.family': 'DejaVu Sans', 'font.size': 10,
-    'axes.linewidth': 0.7, 'axes.spines.top': False, 'axes.spines.right': False,
+    'font.family': 'DejaVu Sans', 'font.size': 11.5,
+    'axes.titlesize': 13.5, 'axes.labelsize': 12,
+    'xtick.labelsize': 10.5, 'ytick.labelsize': 10.5,
+    'legend.fontsize': 10.5,
+    'axes.linewidth': 0.8, 'axes.spines.top': False, 'axes.spines.right': False,
     'xtick.direction': 'out', 'ytick.direction': 'out',
 })
 
 SIM_C  = '#2C7BB6'
 REAL_C = '#D7191C'
-LW     = 1.8
+LW     = 2.0
 FALPHA = 0.15
 DCMAP  = 'YlGnBu_r'
 HG     = 45
@@ -197,11 +200,11 @@ def band(ax, x, m, s, c):
 # 图2 (主图): 模拟vs真实 四联图 — GDP/Inflation/Unemployment 用 4Q MA
 # ============================================================
 print('\n--- 图2: 模拟 vs 真实 四联图 (季度变量: 4Q MA) ---')
-fig2, axs2 = plt.subplots(2, 2, figsize=(14, 10))
+fig2, axs2 = plt.subplots(2, 2, figsize=(15, 10.5))
 fig2.suptitle(
     f'Simulated vs. Real — Japan {START_YEAR}–{START_YEAR+9}'
     f'\n(burn-in = {bi} ticks; GDP, Inflation & Unemployment: 4-quarter moving average; pension: no lag, {pen_real_years[0]}–{pen_real_years[-1]})',
-    fontsize=11, fontweight='bold', y=1.02)
+    fontsize=13, fontweight='bold', y=0.99)
 
 x_q = np.arange(nq)
 tick_pos = np.arange(0, nq, 4)
@@ -209,11 +212,10 @@ tick_pos = np.arange(0, nq, 4)
 # GDP Growth (4Q MA)
 ax = axs2[0, 0]
 band(ax, x_q, q_sim_gdp_sm, q_sim_gdp_sm_s, SIM_C)
-# 浅色: 原始未平滑 real (作为参考)
-ax.plot(x_q, q_real_gdp_raw, color=REAL_C, lw=0.9, ls='-', alpha=0.35,
+ax.plot(x_q, q_real_gdp_raw, color=REAL_C, lw=1.0, ls='-', alpha=0.35,
         label='Real (raw)')
 ax.plot(x_q, q_sim_gdp_sm, color=SIM_C, lw=LW, label='Simulated (4Q MA, mean ± SD)')
-ax.plot(x_q, q_real_gdp_sm, color=REAL_C, lw=LW, ls='--', marker='o', ms=2.5,
+ax.plot(x_q, q_real_gdp_sm, color=REAL_C, lw=LW, ls='--', marker='o', ms=3.5,
         label='Real (4Q MA)')
 ax.axhline(0, color='gray', lw=0.6, ls=':', alpha=0.6)
 gdp_ylim = (
@@ -222,76 +224,95 @@ gdp_ylim = (
 )
 ax.set_ylim(gdp_ylim)
 ax.set_ylabel('Growth Rate'); ax.set_title('GDP Growth (4Q MA)', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=10.5, framealpha=0.9, edgecolor='#CCC', loc='upper right')
 ax.grid(True, alpha=0.2, ls='--')
 ax.set_xticks(tick_pos)
-ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right', fontsize=8)
+ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right')
 
-# Inflation (4Q MA) - 加上 2014Q2 消费税上调标注
+# Inflation (4Q MA) - 加上 2014Q2 消费税上调与走势标注
 ax = axs2[0, 1]
 band(ax, x_q, q_sim_infl_sm, q_sim_infl_sm_s, SIM_C)
-ax.plot(x_q, q_real_infl_raw, color=REAL_C, lw=0.9, ls='-', alpha=0.35,
+ax.plot(x_q, q_real_infl_raw, color=REAL_C, lw=1.0, ls='-', alpha=0.35,
         label='Real (raw)')
 ax.plot(x_q, q_sim_infl_sm, color=SIM_C, lw=LW, label='Simulated (4Q MA, mean ± SD)')
-ax.plot(x_q, q_real_infl_sm, color=REAL_C, lw=LW, ls='--', marker='o', ms=2.5,
+ax.plot(x_q, q_real_infl_sm, color=REAL_C, lw=LW, ls='--', marker='o', ms=3.5,
         label='Real (4Q MA)')
 ax.axhline(0, color='gray', lw=0.6, ls=':', alpha=0.6)
 
-# 标注: 2014Q2 消费税从5%上调到8% (Abe政府,2014年4月)
-infl_ylim = (
-    min(np.min(q_sim_infl_raw - q_sim_infl_raw_s), np.min(q_real_infl_raw)) * 1.1,
-    max(np.max(q_sim_infl_raw + q_sim_infl_raw_s), np.max(q_real_infl_raw)) * 1.1,
-)
+# 适度调宽y轴空间便于展示标注
+infl_ylim = (-0.012, 0.026)
+ax.set_ylim(infl_ylim)
+
+# 标注1: 2014Q2 消费税从5%上调到8% (Abe政府,2014年4月)
 try:
     tax_idx = q_labels.index(TAX_HIKE_QUARTER)
-    ax.axvline(tax_idx, color='#555555', lw=0.8, ls='--', alpha=0.7, zorder=1)
-    ax.text(tax_idx + 0.3, infl_ylim[1] * 0.78,
-            TAX_HIKE_LABEL,
-            fontsize=7.5, color='#444444', ha='left', va='top',
-            bbox=dict(boxstyle='round,pad=0.25', facecolor='white',
-                      edgecolor='#888888', linewidth=0.5, alpha=0.85))
+    ax.axvline(tax_idx, color='#444444', lw=1.2, ls='--', alpha=0.8, zorder=1)
+    ax.text(tax_idx + 0.35, 0.021,
+            'Tax hike (2014Q2)\n5% → 8%',
+            fontsize=11, fontweight='bold', color='#222222', ha='left', va='top',
+            bbox=dict(boxstyle='round,pad=0.35', facecolor='#FFFFF0',
+                      edgecolor='#888888', linewidth=0.8, alpha=0.9))
 except ValueError:
     pass
 
-ax.set_ylim(infl_ylim)
+# 标注2: 紧贴真实曲线标注日元贬值与输入型通胀
+ax.annotate('Yen depreciation (2013Q2–)\nImported inflation',
+            xy=(28, 0.0018), xytext=(22, 0.0095),
+            fontsize=11, fontweight='bold', color='#B22222',
+            bbox=dict(boxstyle='round,pad=0.35', facecolor='#FFF8F8', edgecolor='#B22222', linewidth=0.8, alpha=0.9),
+            arrowprops=dict(arrowstyle='->', color='#B22222', lw=1.4, connectionstyle='arc3,rad=-0.1'))
+
 ax.set_ylabel('Inflation Rate'); ax.set_title('Inflation (4Q MA)', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=11, framealpha=0.9, edgecolor='#CCC', loc='upper left')
 ax.grid(True, alpha=0.2, ls='--')
 ax.set_xticks(tick_pos)
-ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right', fontsize=8)
+ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right')
 
 # Pension (no lag, 不平滑——已是年度数据)
 ax = axs2[1, 0]
 x_pen = np.arange(n_pen)
 band(ax, x_pen, pen_sim, pen_sim_s, SIM_C)
-ax.plot(x_pen, pen_sim, color=SIM_C, lw=LW, marker='s', ms=5,
+ax.plot(x_pen, pen_sim, color=SIM_C, lw=LW, marker='s', ms=6,
         label='Simulated (no lag)')
-ax.plot(x_pen, pen_real, color=REAL_C, lw=LW, ls='--', marker='o', ms=5, label='Real')
+ax.plot(x_pen, pen_real, color=REAL_C, lw=LW, ls='--', marker='o', ms=6, label='Real')
 ax.axhline(0, color='gray', lw=0.6, ls=':', alpha=0.6)
+ax.set_ylim(-0.08, 0.20)
+
+# Baby-boomer retirement wave (2007–2012). The window opens in FY2010, so the
+# in-window part is FY2010–2012. The band runs from the left edge of the axis to
+# show that the wave began before the window, and a span bracket labels the whole
+# band instead of an arrow pointing at a single year (same as make_high_contrast_plots.py).
+BB_FILL, BB_EDGE, BB_TEXT = '#F4C77E', '#B7791F', '#6B4100'
+ax.set_xlim(-0.5, n_pen - 0.5)
+ax.axvspan(-0.5, 2.5, facecolor=BB_FILL, alpha=0.40, edgecolor='none', zorder=0)
+ax.axvline(2.5, color=BB_EDGE, lw=1.3, ls='--', zorder=1)
+ax.annotate('', xy=(-0.45, 0.128), xytext=(2.45, 0.128),
+            arrowprops=dict(arrowstyle='<->', color=BB_EDGE, lw=1.6, shrinkA=0, shrinkB=0), zorder=4)
+ax.text(1.0, 0.136, 'Baby-boomer\nretirement wave, 2007–2012\n(special benefits, ages 60–64)',
+        ha='center', va='bottom', fontsize=9.8, fontweight='bold', color=BB_TEXT, linespacing=1.15,
+        bbox=dict(boxstyle='round,pad=0.35', facecolor='#FFFFFF', edgecolor=BB_EDGE, linewidth=1.1, alpha=0.95),
+        zorder=5)
+
 ax.set_ylabel('Annual Growth Rate'); ax.set_title('Pension Fund Growth', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=11, framealpha=0.9, edgecolor='#CCC', loc='upper right')
 ax.grid(True, alpha=0.2, ls='--')
-ax.set_xticks(x_pen); ax.set_xticklabels(pen_labels, fontsize=9)
+ax.set_xticks(x_pen); ax.set_xticklabels(pen_labels)
 
 # Unemployment (4Q MA - 与GDP/Inflation方法论一致)
 ax = axs2[1, 1]
 band(ax, x_q, q_sim_unemp_sm, q_sim_unemp_sm_s, SIM_C)
-# 浅蓝色: 原始未平滑 sim (展示平滑效果,因为锯齿主要在sim上)
-ax.plot(x_q, q_sim_unemp, color=SIM_C, lw=0.9, ls='-', alpha=0.35,
+ax.plot(x_q, q_sim_unemp, color=SIM_C, lw=1.0, ls='-', alpha=0.35,
         label='Simulated (raw)')
 ax.plot(x_q, q_sim_unemp_sm, color=SIM_C, lw=LW, label='Simulated (4Q MA, mean ± SD)')
-ax.plot(x_q, q_real_unemp, color=REAL_C, lw=LW, ls='--', marker='o', ms=2.5,
+ax.plot(x_q, q_real_unemp, color=REAL_C, lw=LW, ls='--', marker='o', ms=3.5,
         label='Real')
-unemp_ylim = (
-    min(np.min(q_sim_unemp - q_sim_unemp_s), np.min(q_real_unemp)) * 0.9,
-    max(np.max(q_sim_unemp + q_sim_unemp_s), np.max(q_real_unemp)) * 1.05,
-)
+unemp_ylim = (0.005, 0.026)
 ax.set_ylim(unemp_ylim)
 ax.set_ylabel('Rate'); ax.set_title('Total Unemployment Rate (4Q MA)', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=10.5, framealpha=0.9, edgecolor='#CCC', loc='upper right')
 ax.grid(True, alpha=0.2, ls='--')
 ax.set_xticks(tick_pos)
-ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right', fontsize=8)
+ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right')
 
 fig2.tight_layout()
 fig2.savefig(f'{OUT_DIR}/fig09_outofsample_fit_2009-2018.png', dpi=600, bbox_inches='tight')
@@ -301,57 +322,83 @@ print('✓ 图2 (主图, 4Q MA)')
 # 图2附录: 原始未平滑版本 (备查)
 # ============================================================
 print('\n--- 图2附录: 原始未平滑版本 ---')
-fig2r, axs2r = plt.subplots(2, 2, figsize=(14, 10))
+fig2r, axs2r = plt.subplots(2, 2, figsize=(15, 10.5))
 fig2r.suptitle(
     f'Simulated vs. Real (Raw, Unsmoothed) — Japan {START_YEAR}–{START_YEAR+9}'
     f'\n(burn-in = {bi} ticks; pension: no lag, {pen_real_years[0]}–{pen_real_years[-1]}) — Appendix / Robustness',
-    fontsize=11, fontweight='bold', y=1.02)
+    fontsize=13, fontweight='bold', y=0.99)
 
 # GDP raw
 ax = axs2r[0, 0]
 band(ax, x_q, q_sim_gdp_raw, q_sim_gdp_raw_s, SIM_C)
 ax.plot(x_q, q_sim_gdp_raw, color=SIM_C, lw=LW, label='Simulated (mean ± SD)')
-ax.plot(x_q, q_real_gdp_raw, color=REAL_C, lw=LW, ls='--', marker='o', ms=2.5, label='Real')
+ax.plot(x_q, q_real_gdp_raw, color=REAL_C, lw=LW, ls='--', marker='o', ms=3.5, label='Real')
 ax.axhline(0, color='gray', lw=0.6, ls=':', alpha=0.6)
 ax.set_ylabel('Growth Rate'); ax.set_title('GDP Growth (raw)', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=10.5, framealpha=0.9, edgecolor='#CCC', loc='upper right')
 ax.grid(True, alpha=0.2, ls='--')
 ax.set_xticks(tick_pos)
-ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right', fontsize=8)
+ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right')
 
 # Inflation raw
 ax = axs2r[0, 1]
 band(ax, x_q, q_sim_infl_raw, q_sim_infl_raw_s, SIM_C)
 ax.plot(x_q, q_sim_infl_raw, color=SIM_C, lw=LW, label='Simulated (mean ± SD)')
-ax.plot(x_q, q_real_infl_raw, color=REAL_C, lw=LW, ls='--', marker='o', ms=2.5, label='Real')
+ax.plot(x_q, q_real_infl_raw, color=REAL_C, lw=LW, ls='--', marker='o', ms=3.5, label='Real')
 ax.axhline(0, color='gray', lw=0.6, ls=':', alpha=0.6)
+ax.set_ylim(-0.015, 0.028)
+
+try:
+    tax_idx = q_labels.index(TAX_HIKE_QUARTER)
+    ax.axvline(tax_idx, color='#444444', lw=1.2, ls='--', alpha=0.8, zorder=1)
+    ax.text(tax_idx + 0.35, 0.023,
+            'Tax hike (2014Q2)\n5% → 8%',
+            fontsize=10, fontweight='bold', color='#222222', ha='left', va='top',
+            bbox=dict(boxstyle='round,pad=0.35', facecolor='#FFFFF0',
+                      edgecolor='#888888', linewidth=0.8, alpha=0.9))
+except ValueError:
+    pass
+
+ax.text(20, -0.010,
+        'Post-2013 divergence:\nImported cost-push (yen dep. >50%)\nabsent in closed economy',
+        fontsize=9.5, color='#333333', ha='left', va='top',
+        bbox=dict(boxstyle='round,pad=0.35', facecolor='#F7F9FB',
+                  edgecolor='#888888', linewidth=0.8, alpha=0.9))
+
 ax.set_ylabel('Inflation Rate'); ax.set_title('Inflation (raw)', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=10.5, framealpha=0.9, edgecolor='#CCC', loc='upper left')
 ax.grid(True, alpha=0.2, ls='--')
 ax.set_xticks(tick_pos)
-ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right', fontsize=8)
+ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right')
 
 # Pension (同主图)
 ax = axs2r[1, 0]
 band(ax, x_pen, pen_sim, pen_sim_s, SIM_C)
-ax.plot(x_pen, pen_sim, color=SIM_C, lw=LW, marker='s', ms=5, label='Simulated (no lag)')
-ax.plot(x_pen, pen_real, color=REAL_C, lw=LW, ls='--', marker='o', ms=5, label='Real')
+ax.plot(x_pen, pen_sim, color=SIM_C, lw=LW, marker='s', ms=6, label='Simulated (no lag)')
+ax.plot(x_pen, pen_real, color=REAL_C, lw=LW, ls='--', marker='o', ms=6, label='Real')
 ax.axhline(0, color='gray', lw=0.6, ls=':', alpha=0.6)
+ax.set_ylim(-0.08, 0.20)
+ax.text(0.1, 0.185,
+        '2009–2012 gap:\nTransitional 60–64 "special payment"\ncashflow drain (~4%/yr) absent in 65y baseline',
+        fontsize=9.5, color='#333333', ha='left', va='top',
+        bbox=dict(boxstyle='round,pad=0.35', facecolor='#F7F9FB',
+                  edgecolor='#888888', linewidth=0.8, alpha=0.9))
 ax.set_ylabel('Annual Growth Rate'); ax.set_title('Pension Fund Growth', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=10.5, framealpha=0.9, edgecolor='#CCC', loc='lower right')
 ax.grid(True, alpha=0.2, ls='--')
-ax.set_xticks(x_pen); ax.set_xticklabels(pen_labels, fontsize=9)
+ax.set_xticks(x_pen); ax.set_xticklabels(pen_labels)
 
 # Unemployment raw
 ax = axs2r[1, 1]
 band(ax, x_q, q_sim_unemp, q_sim_unemp_s, SIM_C)
 ax.plot(x_q, q_sim_unemp, color=SIM_C, lw=LW, label='Simulated (mean ± SD)')
-ax.plot(x_q, q_real_unemp, color=REAL_C, lw=LW, ls='--', marker='o', ms=2.5, label='Real')
+ax.plot(x_q, q_real_unemp, color=REAL_C, lw=LW, ls='--', marker='o', ms=3.5, label='Real')
+ax.set_ylim(0.005, 0.026)
 ax.set_ylabel('Rate'); ax.set_title('Total Unemployment Rate (raw)', fontweight='bold')
-ax.legend(fontsize=8, framealpha=0.9, edgecolor='#CCC')
+ax.legend(fontsize=10.5, framealpha=0.9, edgecolor='#CCC', loc='upper right')
 ax.grid(True, alpha=0.2, ls='--')
 ax.set_xticks(tick_pos)
-ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right', fontsize=8)
+ax.set_xticklabels([q_labels[i] for i in tick_pos], rotation=45, ha='right')
 
 fig2r.tight_layout()
 fig2r.savefig(f'{OUT_DIR}/si_fig09_outofsample_fit_raw.png', dpi=600, bbox_inches='tight')
@@ -448,5 +495,5 @@ print('\nFit statistics:')
 print(fit_table.to_string(index=False))
 print('\n显著性: * p<0.05, ** p<0.01, *** p<0.001')
 
-plt.show()
+# plt.show()
 print('\n全部完成!')

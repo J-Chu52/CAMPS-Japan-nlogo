@@ -38,10 +38,10 @@ from matplotlib.patches import Patch
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.dirname(SCRIPT_DIR)                     # CAMPS-Japan/
 DATA_DIR = os.path.join(REPO_DIR, "data", "validation")
-OUT_DIR = os.path.join(REPO_DIR, "outputs")                # 改这里
+OUT_DIR = os.environ.get("SCALING_OUT", os.path.join(REPO_DIR, "outputs"))                # 改这里
 os.makedirs(OUT_DIR, exist_ok=True)
 
-SIM_FILE = os.path.join(DATA_DIR, "scaling-table.csv")
+SIM_FILE = os.environ.get("SCALING_CSV", os.path.join(DATA_DIR, "scaling-table.csv"))
 OUT_571 = os.path.join(OUT_DIR, "fig13_scaling_invariance.png")
 OUT_572 = os.path.join(OUT_DIR, "fig14_scaling_cv_totals.png")
 OUT_573 = os.path.join(OUT_DIR, "fig15_scaling_trajectories.png")
@@ -188,7 +188,7 @@ for ax, (col, title, unit) in zip(axes1.flat, INVARIANT_INDICATORS):
     panel_invariance(ax, col, title, unit)
 
 fig1.suptitle('Scale invariance of emergent indicators\n'
-              '(end-of-run mean ± 1σ across 100 runs)',
+              '(end-of-run mean ± 1σ across 100 runs; 30 runs for n* = 32)',
               fontsize=12, y=1.00)
 fig1.tight_layout()
 fig1.savefig(OUT_571, dpi=600, bbox_inches='tight', facecolor='white')
@@ -287,7 +287,7 @@ axB.axhline(1.0, color='k', linestyle='--', linewidth=1.5, alpha=0.6,
             label='Perfect linear scaling', zorder=0)
 
 # Tight y-axis so even tiny deviations show
-axB.set_ylim(0.95, 1.05)
+axB.set_ylim(0.92, 1.05)
 axB.set_xscale('log', base=2)
 axB.set_xticks(N_STARS)
 axB.set_xticklabels([f'{n}' for n in N_STARS])
