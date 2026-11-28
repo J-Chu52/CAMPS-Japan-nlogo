@@ -1,0 +1,7 @@
+Window,Age at covered entry,Weight in NetLogo,Basis
+1994–2003,15–19,0.06,"FY1992 to FY1994 net insured cohort change, uniform ages within band"
+1994–2003,20–24,0.94,"Same calculation, with ages 25+ handled by separate coverage transitions"
+2009–2018,15,0.036,2008 new-graduate hires: Lower secondary
+2009–2018,18,0.345,2008 new-graduate hires: Upper secondary
+2009–2018,20,0.222,2008 new-graduate hires: Specialised training plus technical and junior colleges
+2009–2018,22,0.398,2008 new-graduate hires: University and graduate school

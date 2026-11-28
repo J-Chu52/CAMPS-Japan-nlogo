@@ -566,7 +566,7 @@ set age-distributions
     ]
 
     simulation-period = "1994-2003 China" [
-      ;; 中国 1994（NBS五岁组普查数据，5-14岁用相邻五岁组线性插值再按已知合计校正；15+按500户模型缩放）
+      ;; 中国 1994（UN WPP 2024，经 populationpyramid.net 的五岁组人口；15+按500户模型缩放；入职队列 5-9 岁与 10-14 岁按五岁组均分）
       [
         [0 20 57 ]     [20 40 73 ]     [40 60 72 ]
         [60 80 54 ]    [80 100 51 ]    [100 120 48 ]
@@ -606,7 +606,7 @@ set age-distributions
     let base-births
       (ifelse-value
         simulation-period = "1994-2003 India"     [ [18 18 18 19 19 19 20 20 21 21] ]
-        simulation-period = "1994-2003 China"     [ [14 14 14 14 14 13 12 12 12 12] ]
+        simulation-period = "1994-2003 China"     [ [12 12 12 12 12 14 14 14 14 14] ]
         simulation-period = "1994-2003 Finland"   [ [8 8 8 8 8 8 8 7 8 8] ]
         [ [8 7 7 7 7 7 7 6 6 6] ]) ;; 默认 / "1994-2003" / "1994-2003 uniform"：日本 1994
 

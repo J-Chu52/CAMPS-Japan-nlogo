@@ -1,0 +1,81 @@
+﻿period,tick,quarter,statutory_tax_rate,tax_wedge_index,impact_note,official_source
+1994-2003,0,1994Q1,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,1,1994Q2,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,2,1994Q3,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,3,1994Q4,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,4,1995Q1,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,5,1995Q2,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,6,1995Q3,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,7,1995Q4,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,8,1996Q1,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,9,1996Q2,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,10,1996Q3,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,11,1996Q4,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,12,1997Q1,0.03,1.0,Pre-hike 3%,Statutory
+1994-2003,13,1997Q2,0.05,1.015,+1.5%pt (MIC/BOJ official estimate),MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,14,1997Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,15,1997Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,16,1998Q1,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,17,1998Q2,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,18,1998Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,19,1998Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,20,1999Q1,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,21,1999Q2,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,22,1999Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,23,1999Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,24,2000Q1,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,25,2000Q2,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,26,2000Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,27,2000Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,28,2001Q1,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,29,2001Q2,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,30,2001Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,31,2001Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,32,2002Q1,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,33,2002Q2,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,34,2002Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,35,2002Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,36,2003Q1,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,37,2003Q2,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,38,2003Q3,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+1994-2003,39,2003Q4,0.05,1.015,Post-hike 5%,MIC Statistics Bureau (1997); Bank of Japan (1997)
+2009-2018,0,2009Q1,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,1,2009Q2,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,2,2009Q3,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,3,2009Q4,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,4,2010Q1,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,5,2010Q2,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,6,2010Q3,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,7,2010Q4,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,8,2011Q1,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,9,2011Q2,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,10,2011Q3,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,11,2011Q4,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,12,2012Q1,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,13,2012Q2,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,14,2012Q3,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,15,2012Q4,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,16,2013Q1,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,17,2013Q2,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,18,2013Q3,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,19,2013Q4,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,20,2014Q1,0.05,1.0,Pre-hike 5%,Statutory
+2009-2018,21,2014Q2,0.08,1.02,+2.0%pt (BOJ Outlook Report 2014; MIC),Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,22,2014Q3,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,23,2014Q4,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,24,2015Q1,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,25,2015Q2,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,26,2015Q3,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,27,2015Q4,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,28,2016Q1,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,29,2016Q2,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,30,2016Q3,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,31,2016Q4,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,32,2017Q1,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,33,2017Q2,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,34,2017Q3,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,35,2017Q4,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,36,2018Q1,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,37,2018Q2,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,38,2018Q3,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau
+2009-2018,39,2018Q4,0.08,1.02,Post-hike 8%,Bank of Japan Outlook Report (Apr 2014); MIC Statistics Bureau

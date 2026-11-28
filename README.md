@@ -1,6 +1,6 @@
-# CAMPS-Japan v4.4: reviewer code and data
+# CAMPS-Japan v4.4: model, data and replication code
 
-Anonymised archive accompanying the manuscript "Which policies could have improved Japan's Lost Decade? An agent-based policy-feasibility analysis". It contains the model, the empirical inputs, every simulation export behind the reported results, and the scripts that regenerate the figures and tables from those exports.
+Code and data accompanying the manuscript "Which policies could have improved Japan's Lost Decade? An agent-based policy-feasibility analysis". It contains the model, the empirical inputs, every simulation export behind the reported results, and the scripts that regenerate the figures and tables from those exports.
 
 ## Quick start
 
