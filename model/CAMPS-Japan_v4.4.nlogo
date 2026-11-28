@@ -578,7 +578,7 @@ set age-distributions
     ]
 
     simulation-period = "1994-2003 Finland" [
-      ;; 芬兰 1994（UN WPP indicator 47单岁人口，5-14岁为原始单岁数据无需插值；90+合并计入90-94档；15+按500户模型缩放）
+      ;; 芬兰 1994（UNdata Demographic Statistics 单岁人口，countryCode 246；5-14岁为原始单岁数据无需插值；90+合并计入90-94档；15+按500户模型缩放）
       [
         [0 20 40 ]     [20 40 37 ]     [40 60 44 ]
         [60 80 46 ]    [80 100 48 ]    [100 120 50 ]
